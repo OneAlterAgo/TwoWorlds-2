@@ -90,10 +90,72 @@ body {
 	z-index: 1;
 }
 		</style>
-		<link id="-gd-engine-icon" rel="icon" type="image/png" href="tw-05-1.icon.png" />
-<link rel="apple-touch-icon" href="tw-05-1.apple-touch-icon.png"/>
+		<link id="-gd-engine-icon" rel="icon" type="image/png" href="tw-06-1.icon.png" />
+<link rel="apple-touch-icon" href="tw-06-1.apple-touch-icon.png"/>
 
-	<style>canvas{touch-action:none}body{overscroll-behavior:none}</style></head>
+	<link rel="manifest" href="tw-06-1.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#102538">
+<style>
+html,body {width:100%;height:100%;height:100dvh;overflow:hidden;overscroll-behavior:none}
+#canvas {touch-action:none;-webkit-touch-callout:none;user-select:none}
+#screen {position:fixed;z-index:10;top:calc(6px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:44px;height:40px;border:1px solid #ffffff99;border-radius:12px;background:#102538cc;color:white;font:26px/1 sans-serif;touch-action:manipulation}
+@media (pointer:fine){#screen{left:auto;right:10px;transform:none}}
+</style>
+<script>
+window.bindLabTouch = send => {
+  const canvas = document.getElementById('canvas');
+  const ids = new Set();
+  function pointer(e) {
+    if (e.pointerType === 'mouse') return;
+    if (e.type === 'pointerdown') {
+      ids.add(e.pointerId);
+      canvas.setPointerCapture(e.pointerId);
+    } else if (!ids.has(e.pointerId)) return;
+    if (e.cancelable) e.preventDefault();
+    if (e.type !== 'pointermove' && e.type !== 'pointerdown') ids.delete(e.pointerId);
+    const r = canvas.getBoundingClientRect();
+    send(e.type,e.pointerId,(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height);
+  }
+  for (const type of ['pointerdown','pointermove','pointerup','pointercancel','lostpointercapture'])
+    canvas.addEventListener(type,pointer,{passive:false});
+  function clear(){ ids.clear(); send('clear'); }
+  window.addEventListener('blur',clear);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden) clear()});
+  window.addEventListener('orientationchange',()=>{clear();requestAnimationFrame(()=>send('resize'))});
+};
+document.addEventListener('DOMContentLoaded',()=>{
+  const root = document.documentElement;
+  const btn = document.createElement('button');
+  btn.id = 'screen';
+  const active = () => document.fullscreenElement || document.webkitFullscreenElement;
+  const enter = root.requestFullscreen || root.webkitRequestFullscreen;
+  const leave = document.exitFullscreen || document.webkitExitFullscreen;
+  const supported = enter && leave && (document.fullscreenEnabled || document.webkitFullscreenEnabled);
+  function sync(){
+    btn.textContent = active() ? '×' : '⛶';
+    btn.title = active() ? 'Выйти из полноэкранного режима' : 'На весь экран';
+    btn.setAttribute('aria-label',btn.title);
+    requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')));
+  }
+  if (supported) {
+    btn.onclick = async () => {
+      try { if(active()) await leave.call(document); else await enter.call(root); }
+      catch(err) { console.warn('Fullscreen',err.message); }
+      btn.blur();
+      document.getElementById('canvas').focus({preventScroll:true});
+      sync();
+    };
+    document.body.appendChild(btn);
+    document.addEventListener('fullscreenchange',sync);
+    document.addEventListener('webkitfullscreenchange',sync);
+    sync();
+  }
+});
+</script>
+</head>
 	<body>
 		<canvas id="canvas">
 			Your browser does not support the canvas tag.
@@ -104,14 +166,14 @@ body {
 		</noscript>
 
 		<div id="status">
-			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="tw-05-1.png" alt="">
+			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="tw-06-1.png" alt="">
 			<progress id="status-progress"></progress>
 			<div id="status-notice"></div>
 		</div>
 
-		<script src="tw-05-1.js"></script>
+		<script src="tw-06-1.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"tw-05-1","experimentalVK":false,"fileSizes":{"tw-05-1.pck":14580,"tw-05-1.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"tw-06-1","experimentalVK":false,"fileSizes":{"tw-06-1.pck":15444,"tw-06-1.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
